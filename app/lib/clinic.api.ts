@@ -755,7 +755,7 @@ export const saveMockOrders = (orders: Order[]) => {
  */
 export const checkoutCartAPI = async (): Promise<CheckoutCartResponse> => {
   try {
-    const res = await api.post("/payment/checkout-cart");
+    const res = await api.post("/payment/checkout-cart", {});
     if (res.data?.data) {
       return res.data.data;
     }

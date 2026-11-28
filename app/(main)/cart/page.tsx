@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, CreditCard, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
-import { checkoutCartAPI } from "@/app/lib/clinic.api";
+import { AlertCircle, ArrowLeft, CreditCard, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Clock, Loader2 } from "lucide-react";
+import { checkoutCartPaymentAPI } from "@/app/lib/payment.api";
 import { useCartStore } from "@/app/store/CartStore";
 
 const formatVND = (price: number | string) => `${Number(price || 0).toLocaleString("vi-VN")} đ`;
@@ -19,7 +19,7 @@ export default function CartPage() {
     setCheckoutError("");
     setIsCheckingOut(true);
     try {
-      const result = await checkoutCartAPI();
+      const result = await checkoutCartPaymentAPI();
       if (result.payment_url) {
         window.location.assign(result.payment_url);
         return;
@@ -78,17 +78,36 @@ export default function CartPage() {
               })}
             </section>
 
-            <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <h2 className="text-lg font-bold text-slate-900">Tóm tắt đơn hàng</h2>
-              <div className="mt-4 space-y-3 border-y border-slate-100 py-4 text-sm">
+              <div className="space-y-3 border-y border-slate-100 py-4 text-sm">
                 <div className="flex justify-between"><span className="text-slate-500">Tổng số lượng</span><span className="font-semibold">{getTotalItems()}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">Tạm tính</span><span className="text-xl font-bold text-teal-700">{formatVND(getTotalAmount())}</span></div>
               </div>
-              {checkoutError && <p role="alert" className="mt-4 flex gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"><AlertCircle className="h-4 w-4 shrink-0" />{checkoutError}</p>}
-              <button type="button" disabled={isCheckingOut} onClick={handleCheckout} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 font-bold text-white hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70">
-                <CreditCard className="h-5 w-5" /> {isCheckingOut ? "Đang tạo thanh toán..." : "Thanh toán qua VNPay"}
+
+              {/* Notice */}
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/80 border border-amber-200/90 text-xs text-amber-900">
+                <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <p>
+                  Đơn hàng sẽ được giữ chỗ và có hiệu lực thanh toán trong vòng <strong>15 phút</strong> qua cổng VNPay.
+                </p>
+              </div>
+
+              {checkoutError && <p role="alert" className="flex gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"><AlertCircle className="h-4 w-4 shrink-0" />{checkoutError}</p>}
+              <button type="button" disabled={isCheckingOut} onClick={handleCheckout} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 font-bold text-white hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70 cursor-pointer transition shadow-md shadow-teal-700/20">
+                {isCheckingOut ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span>Đang chuyển hướng sang VNPay...</span>
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="h-5 w-5" />
+                    <span>Thanh toán qua VNPay</span>
+                  </>
+                )}
               </button>
-              <p className="mt-3 flex gap-2 text-xs text-slate-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />Thanh toán an toàn và bảo mật.</p>
+              <p className="flex gap-2 text-xs text-slate-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />Thanh toán an toàn và bảo mật.</p>
             </aside>
           </div>
         )}
