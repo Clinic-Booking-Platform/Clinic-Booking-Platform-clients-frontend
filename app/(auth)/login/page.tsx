@@ -69,9 +69,12 @@ export default function LoginPage() {
         try {
             setIsLoading(true);
             const res = await login(formData);
-            setLogin(res.data.access_token, res.data.user);
-            toast.success("Đăng nhập thành công")
-            router.push("/");
+            setLogin(res.access_token, res.user);
+            toast.success("Đăng nhập thành công");
+            const redirectUrl = typeof window !== "undefined"
+                ? new URLSearchParams(window.location.search).get("redirect") || "/"
+                : "/";
+            router.push(redirectUrl);
         } catch (err: unknown) {
             const parsed: FieldErrors = {};
 
