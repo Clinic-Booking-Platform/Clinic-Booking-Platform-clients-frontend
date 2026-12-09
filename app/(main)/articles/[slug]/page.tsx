@@ -233,7 +233,7 @@ export default function ArticleDetailPage() {
             {/* Lead Short Description Callout */}
             {article.short_description && (
               <div className="p-5 rounded-2xl bg-teal-50/70 border-l-4 border-teal-600 text-sm sm:text-base text-slate-700 font-medium italic leading-relaxed">
-                "{article.short_description}"
+                &ldquo;{article.short_description}&rdquo;
               </div>
             )}
 
