@@ -7,23 +7,25 @@ import { OrderPaymentStatus } from "@/app/types/order";
 interface OrderStatusBadgeProps {
   status: OrderPaymentStatus | string;
   isExpired?: boolean;
+  isCancelled?: boolean;
   className?: string;
 }
 
 export const OrderStatusBadge: React.FC<OrderStatusBadgeProps> = ({
   status,
   isExpired = false,
+  isCancelled = false,
   className = "",
 }) => {
   const normalizedStatus = (status || "").toUpperCase();
 
-  if (isExpired && normalizedStatus === "UNPAID") {
+  if (normalizedStatus !== "PAID" && (isExpired || isCancelled)) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 shadow-2xs ${className}`}
+        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs ${className}`}
       >
-        <XCircle className="w-3.5 h-3.5 text-rose-500" />
-        <span>Đã hết hạn thanh toán</span>
+        <Ban className="w-3.5 h-3.5 text-slate-500" />
+        <span>{isExpired ? "Đã hủy (hết hạn)" : "Đã hủy"}</span>
       </span>
     );
   }

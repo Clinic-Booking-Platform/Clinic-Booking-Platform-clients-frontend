@@ -173,7 +173,11 @@ export default function OrderDetailPage() {
     );
   }
 
-  const isUnpaid = order.payment_status === "UNPAID" && !order.is_expired;
+  const isCancelled = Boolean(order.deleted_at);
+  const canRepay =
+    (order.payment_status === "UNPAID" || order.payment_status === "FAILED") &&
+    !isCancelled &&
+    !order.is_expired;
   const isPaid = order.payment_status === "PAID";
 
   return (
@@ -221,6 +225,7 @@ export default function OrderDetailPage() {
                   <OrderStatusBadge
                     status={order.payment_status}
                     isExpired={order.is_expired}
+                    isCancelled={isCancelled}
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-2">
@@ -244,8 +249,8 @@ export default function OrderDetailPage() {
             </div>
           </div>
 
-          {/* Unpaid countdown & Actions */}
-          {isUnpaid && (
+          {/* Unpaid / Failed (within 15m) countdown & Actions */}
+          {canRepay && (
             <div className="mt-6 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <OrderCountdown
                 createdAt={order.created_at}
@@ -278,7 +283,11 @@ export default function OrderDetailPage() {
                   ) : (
                     <>
                       <CreditCard className="w-3.5 h-3.5" />
-                      <span>Thanh toán VNPay ngay</span>
+                      <span>
+                        {order.payment_status === "FAILED"
+                          ? "Thanh toán lại qua VNPay"
+                          : "Thanh toán VNPay ngay"}
+                      </span>
                     </>
                   )}
                 </button>

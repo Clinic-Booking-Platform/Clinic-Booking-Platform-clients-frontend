@@ -50,7 +50,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const [repayError, setRepayError] = useState("");
   const [isExpiredLocal, setIsExpiredLocal] = useState(Boolean(order.is_expired));
 
-  const isUnpaid = order.payment_status === "UNPAID" && !isExpiredLocal;
+  const isCancelled = Boolean(order.deleted_at);
+  const canRepay =
+    (order.payment_status === "UNPAID" || order.payment_status === "FAILED") &&
+    !isCancelled &&
+    !isExpiredLocal;
   const isPaid = order.payment_status === "PAID";
 
   const handleRepay = async () => {
@@ -108,12 +112,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <OrderStatusBadge
             status={order.payment_status}
             isExpired={isExpiredLocal}
+            isCancelled={isCancelled}
           />
         </div>
       </div>
 
-      {/* Middle row: Countdown if Unpaid */}
-      {isUnpaid && (
+      {/* Middle row: Countdown if UNPAID or FAILED (still within 15m and not cancelled) */}
+      {canRepay && (
         <div className="mt-4">
           <OrderCountdown
             createdAt={order.created_at}
@@ -194,7 +199,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {isUnpaid && (
+          {canRepay && (
             <>
               {onCancelClick && (
                 <button
@@ -221,7 +226,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                 ) : (
                   <>
                     <CreditCard className="w-3.5 h-3.5" />
-                    <span>Thanh toán ngay</span>
+                    <span>
+                      {order.payment_status === "FAILED"
+                        ? "Thanh toán lại"
+                        : "Thanh toán ngay"}
+                    </span>
                   </>
                 )}
               </button>
