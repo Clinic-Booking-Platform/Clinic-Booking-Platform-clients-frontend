@@ -134,11 +134,23 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
   const doctorName =
     record?.doctor?.full_name ??
     record?.doctor?.user?.full_name ??
+    record?.appointment?.doctor?.full_name ??
+    record?.appointment?.doctor?.user?.full_name ??
     "Bác sĩ chuyên khoa";
   const specialty =
     record?.doctor?.specialty_name ??
     record?.doctor?.specialty?.name ??
+    record?.appointment?.doctor?.specialty_name ??
+    record?.appointment?.doctor?.specialty?.name ??
     "Khám chuyên khoa";
+  const patientName =
+    record?.patient_name ??
+    record?.appointment?.patient_name ??
+    record?.appointment?.user?.full_name ??
+    "Người dùng MediCare";
+  const symptoms =
+    record?.symptoms ??
+    record?.appointment?.symptoms;
 
   if (mounted && !token && new URLSearchParams(window.location.search).get("demo") !== "true") {
     return (
@@ -184,7 +196,7 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
               <div className="flex flex-col gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Hồ sơ khám bệnh điện tử</p>
-                  <h1 className="mt-2 text-2xl font-semibold text-slate-900">Hồ sơ #{record.id}</h1>
+                  <h1 className="mt-2 text-2xl font-semibold text-slate-900">Hồ sơ #{record.record_code ?? record.id}</h1>
                   <p className="mt-2 flex items-center gap-2 text-sm text-slate-500">
                     <CalendarDays className="h-4 w-4" />
                     Ngày khám: {formatDate(record.visit_date ?? record.appointment?.date ?? record.created_at)}
@@ -212,7 +224,7 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
                     <UserRound className="h-4 w-4 text-teal-600" /> Bệnh nhân
                   </p>
                   <p className="mt-2 font-semibold text-slate-900">
-                    {record.patient_name || "Người dùng MediCare"}
+                    {patientName}
                   </p>
                   <p className="mt-1 text-sm text-slate-500">
                     Mã lần khám: #{record.appointment_id ?? record.appointment?.id ?? "Không có"}
@@ -221,10 +233,10 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
               </div>
             </header>
 
-            {record.appointment?.symptoms && (
+            {symptoms && (
               <section className="rounded-[24px] border border-slate-200 bg-white p-6">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Triệu chứng / lý do khám</p>
-                <p className="mt-3 text-sm leading-7 text-slate-700">{record.appointment.symptoms}</p>
+                <p className="mt-3 text-sm leading-7 text-slate-700">{symptoms}</p>
               </section>
             )}
 
@@ -246,16 +258,27 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
                     {record.diagnosis || "Chẩn đoán đang được cập nhật"}
                   </p>
                 </div>
-                {record.treatment && (
+                {record.clinical_examination && (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-700">Kết quả khám lâm sàng</p>
+                    <p className="mt-2 leading-7 text-slate-700">{record.clinical_examination}</p>
+                  </div>
+                )}
+                {(record.doctor_advice || record.treatment) && (
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-700">Phác đồ điều trị / Lời dặn</p>
-                    <p className="mt-2 leading-7 text-slate-700">{record.treatment}</p>
+                    <p className="mt-2 leading-7 text-slate-700">{record.doctor_advice ?? record.treatment}</p>
                   </div>
                 )}
                 {record.notes && (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     {record.notes}
                   </div>
+                )}
+                {record.re_examination_date && (
+                  <p className="text-sm text-slate-600">
+                    Ngày tái khám: <strong>{formatDate(record.re_examination_date)}</strong>
+                  </p>
                 )}
               </div>
             </section>
@@ -280,8 +303,8 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
                       <tr>
                         <th className="px-4 py-3">Thuốc</th>
                         <th className="px-4 py-3">Liều dùng</th>
-                        <th className="px-4 py-3">Cách dùng</th>
-                        <th className="px-4 py-3">Thời gian</th>
+                        <th className="px-4 py-3">Số lượng</th>
+                        <th className="px-4 py-3">Hướng dẫn</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -289,8 +312,8 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
                         <tr key={item.id} className="text-slate-700">
                           <td className="px-4 py-4 font-semibold text-slate-900">{item.medicine_name}</td>
                           <td className="px-4 py-4">{item.dosage || "Theo chỉ định"}</td>
-                          <td className="px-4 py-4">{item.frequency || item.instructions || "Theo chỉ dẫn bác sĩ"}</td>
-                          <td className="px-4 py-4">{item.duration || "Theo chỉ định"}</td>
+                          <td className="px-4 py-4">{item.quantity ?? "-"} {item.unit ?? ""}</td>
+                          <td className="px-4 py-4">{item.instructions || item.frequency || "Theo chỉ dẫn bác sĩ"}</td>
                         </tr>
                       ))}
                     </tbody>

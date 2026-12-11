@@ -205,10 +205,14 @@ export default function MedicalRecordsPage() {
                 const doctorName =
                   record.doctor?.full_name ??
                   record.doctor?.user?.full_name ??
+                  record.appointment?.doctor?.full_name ??
+                  record.appointment?.doctor?.user?.full_name ??
                   "Bác sĩ chuyên khoa";
                 const specialty =
                   record.doctor?.specialty_name ??
                   record.doctor?.specialty?.name ??
+                  record.appointment?.doctor?.specialty_name ??
+                  record.appointment?.doctor?.specialty?.name ??
                   "Khám chuyên khoa";
                 return (
                   <article key={record.id} className="rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_16px_45px_-40px_rgba(15,23,42,0.35)] sm:p-6">
@@ -221,7 +225,7 @@ export default function MedicalRecordsPage() {
                       </span>
                     </div>
                     <p className="mt-5 text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
-                      Hồ sơ #{record.id} · {formatDate(record.visit_date ?? record.created_at)}
+                      Hồ sơ #{record.record_code ?? record.id} · {formatDate(record.visit_date ?? record.appointment?.date ?? record.created_at)}
                     </p>
                     <h3 className="mt-2 line-clamp-2 text-lg font-semibold leading-7 text-slate-900">
                       {record.diagnosis || "Chẩn đoán đang được cập nhật"}

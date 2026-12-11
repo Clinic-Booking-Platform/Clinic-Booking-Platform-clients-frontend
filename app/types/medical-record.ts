@@ -18,24 +18,38 @@ export interface MedicalRecordDoctor {
   specialty?: { id?: number; name?: string };
 }
 
+export interface MedicalRecordAppointment {
+  id?: number;
+  date?: string;
+  time_type?: string;
+  status?: string;
+  appointment_type?: string;
+  patient_name?: string;
+  symptoms?: string;
+  user?: {
+    id?: number;
+    full_name?: string;
+    avatar?: string | null;
+  };
+  doctor?: MedicalRecordDoctor;
+}
+
 export interface MedicalRecord {
   id: number;
+  record_code?: string;
   appointment_id?: number;
   patient_name?: string;
+  symptoms?: string;
+  clinical_examination?: string;
   diagnosis?: string;
   treatment?: string;
   notes?: string;
+  doctor_advice?: string;
+  re_examination_date?: string;
   status?: string;
   visit_date?: string;
   created_at?: string;
-  appointment?: {
-    id?: number;
-    date?: string;
-    time_type?: string;
-    status?: string;
-    appointment_type?: string;
-    symptoms?: string;
-  };
+  appointment?: MedicalRecordAppointment;
   doctor?: MedicalRecordDoctor;
   prescriptions?: MedicalPrescription[];
 }
