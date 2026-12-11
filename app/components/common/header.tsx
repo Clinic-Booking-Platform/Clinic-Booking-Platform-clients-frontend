@@ -17,6 +17,7 @@ import {
   PhoneCall,
   Calendar,
   ClipboardPlus,
+  PackageCheck,
 } from "lucide-react";
 
 export const Header: React.FC = () => {
