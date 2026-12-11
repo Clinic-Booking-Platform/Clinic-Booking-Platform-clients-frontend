@@ -108,7 +108,7 @@ function OrdersContent() {
   });
 
   return (
-    <main className="min-h-[75vh] bg-slate-50/70 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-[75vh] bg-slate-50/70 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Breadcrumb & Title */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -318,7 +318,7 @@ function OrdersContent() {
         onConfirm={handleConfirmCancel}
         onClose={() => setSelectedOrderToCancel(null)}
       />
-    </main>
+    </div>
   );
 }
 

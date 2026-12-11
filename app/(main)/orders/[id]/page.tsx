@@ -141,18 +141,18 @@ export default function OrderDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-[75vh] flex flex-col items-center justify-center bg-slate-50/70 p-6">
+      <div className="min-h-[75vh] flex flex-col items-center justify-center bg-slate-50/70 p-6">
         <Loader2 className="w-10 h-10 animate-spin text-teal-700" />
         <p className="mt-3 text-xs font-semibold text-slate-500">
           Đang tải chi tiết đơn hàng...
         </p>
-      </main>
+      </div>
     );
   }
 
   if (error || !order) {
     return (
-      <main className="min-h-[75vh] flex items-center justify-center bg-slate-50/70 p-6">
+      <div className="min-h-[75vh] flex items-center justify-center bg-slate-50/70 p-6">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 text-center shadow-xs space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
             <AlertCircle className="w-7 h-7" />
@@ -169,7 +169,7 @@ export default function OrderDetailPage() {
             <span>Quay lại danh sách đơn hàng</span>
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -181,7 +181,7 @@ export default function OrderDetailPage() {
   const isPaid = order.payment_status === "PAID";
 
   return (
-    <main className="min-h-[80vh] bg-slate-50/70 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] bg-slate-50/70 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between gap-4">
@@ -527,6 +527,6 @@ export default function OrderDetailPage() {
         onClose={() => setSelectedDetailForBooking(null)}
         onSuccess={handleBookingSuccess}
       />
-    </main>
+    </div>
   );
 }

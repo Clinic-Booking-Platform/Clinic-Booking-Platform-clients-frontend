@@ -125,7 +125,7 @@ function PaymentResult() {
     : "";
 
   return (
-    <main className="min-h-[80vh] bg-slate-50/70 px-4 py-12 sm:px-6 lg:px-8 flex items-center justify-center">
+    <div className="min-h-[80vh] bg-slate-50/70 px-4 py-12 sm:px-6 lg:px-8 flex items-center justify-center">
       <div className="mx-auto w-full max-w-lg rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
         {/* Status Indicator Banner */}
         <div className="text-center space-y-3">
@@ -306,7 +306,7 @@ function PaymentResult() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -314,9 +314,9 @@ export default function VNPayReturnPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-[80vh] flex items-center justify-center bg-slate-50/70">
+        <div className="min-h-[80vh] flex items-center justify-center bg-slate-50/70">
           <LoaderCircle className="w-8 h-8 animate-spin text-teal-700" />
-        </main>
+        </div>
       }
     >
       <PaymentResult />

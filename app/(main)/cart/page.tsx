@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, CreditCard, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Clock, Loader2 } from "lucide-react";
 import { checkoutCartPaymentAPI } from "@/app/lib/payment.api";
 import { useCartStore } from "@/app/store/CartStore";
 
 const formatVND = (price: number | string) => `${Number(price || 0).toLocaleString("vi-VN")} đ`;
+const subscribeToHydration = () => () => {};
+const getHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
 
 export default function CartPage() {
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getHydrationSnapshot,
+    getServerHydrationSnapshot
+  );
   const { items, loading, syncWithBackend, updateQuantity, removeItem, getTotalAmount, getTotalItems } = useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
@@ -31,19 +39,24 @@ export default function CartPage() {
     }
   };
 
-  const hasItems = items.length > 0;
+  const displayItems = isHydrated ? items : [];
+  const hasItems = displayItems.length > 0;
+  const isInitialLoading = !isHydrated || (loading && !hasItems);
 
   return (
-    <main className="min-h-[70vh] bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="min-h-[70vh] bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <Link href="/packages" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700">
           <ArrowLeft className="h-4 w-4" /> Tiếp tục chọn gói khám
         </Link>
         <h1 className="text-3xl font-bold text-slate-900">Giỏ hàng gói khám</h1>
 
-        {loading && <p className="mt-6 text-sm text-slate-500">Đang đồng bộ giỏ hàng...</p>}
-
-        {!hasItems && !loading ? (
+        {isInitialLoading ? (
+          <div className="mt-8 rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+            <Loader2 className="mx-auto h-10 w-10 animate-spin text-teal-600" />
+            <p className="mt-4 text-sm text-slate-500">Đang đồng bộ giỏ hàng...</p>
+          </div>
+        ) : !hasItems ? (
           <div className="mt-8 rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
             <ShoppingBag className="mx-auto h-12 w-12 text-teal-600" />
             <h2 className="mt-4 text-xl font-bold text-slate-900">Giỏ hàng đang trống</h2>
@@ -53,7 +66,7 @@ export default function CartPage() {
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
             <section className="space-y-3">
-              {items.map((item) => {
+              {displayItems.map((item) => {
                 const unitPrice = Number(item.package?.discount_price ?? item.package?.price ?? item.price ?? 0);
                 return (
                   <article key={item.package_id} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -112,6 +125,6 @@ export default function CartPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
