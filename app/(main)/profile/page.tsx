@@ -19,6 +19,7 @@ import {
   LoaderCircle,
   Mail,
   MapPin,
+  PackageCheck,
   Pencil,
   Phone,
   Save,
@@ -548,6 +549,28 @@ export default function ProfilePage() {
           </main>
 
           <aside className="space-y-6">
+            <section className="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-[0_16px_45px_-40px_rgba(15,23,42,0.3)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-800">
+                <PackageCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+                Gói khám & Thanh toán
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-slate-900">
+                Đơn hàng của tôi
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                Quản lý lịch sử mua gói khám, kiểm tra thời hạn thanh toán VNPay và theo dõi số lượt khám còn lại.
+              </p>
+              <Link
+                href="/orders"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-800 shadow-xs"
+              >
+                Xem đơn hàng của tôi
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </section>
+
             <section className="rounded-[24px] border border-slate-200/80 bg-white p-6 shadow-[0_16px_45px_-40px_rgba(15,23,42,0.3)]">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-800">
                 <CalendarDays className="h-5 w-5" aria-hidden="true" />

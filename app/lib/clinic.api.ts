@@ -539,7 +539,7 @@ export const getArticles = async (params?: { page?: number; search?: string; spe
   try {
     const firstRes = await api.get("/articles", { params: { page: 1, ...params } });
     if (firstRes.data?.data?.articles && Array.isArray(firstRes.data.data.articles)) {
-      let allArticles = [...firstRes.data.data.articles];
+      const allArticles = [...firstRes.data.data.articles];
       const totalPages = firstRes.data.data.pagination?.totalPages || 1;
       if (!params?.page && totalPages > 1) {
         const remainingReqs = [];
@@ -638,7 +638,7 @@ export const getPackages = async (params?: { search?: string; status?: string; p
     });
     // Backend returns { status: 'success', data: { packages: [...], pagination: {...} } }
     if (firstRes.data?.data?.packages && Array.isArray(firstRes.data.data.packages)) {
-      let allPkgs = [...firstRes.data.data.packages];
+      const allPkgs = [...firstRes.data.data.packages];
       const totalPages = firstRes.data.data.pagination?.totalPages || 1;
       // If caller did not request a single page, fetch remaining pages to retrieve all active packages
       if (!params?.page && totalPages > 1) {
@@ -755,7 +755,7 @@ export const saveMockOrders = (orders: Order[]) => {
  */
 export const checkoutCartAPI = async (): Promise<CheckoutCartResponse> => {
   try {
-    const res = await api.post("/payment/checkout-cart");
+    const res = await api.post("/payment/checkout-cart", {});
     if (res.data?.data) {
       return res.data.data;
     }

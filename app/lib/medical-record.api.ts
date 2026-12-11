@@ -1,4 +1,5 @@
 import api from "./api.clients";
+import axios from "axios";
 import type {
   MedicalPrescription,
   MedicalRecord,
@@ -75,9 +76,17 @@ export const getMedicalRecordDetail = async (
 export const getMedicalRecordPrescription = async (
   medicalRecordId: number | string
 ): Promise<MedicalPrescription[]> => {
-  const response = await api.get(
-    `/prescriptions/medical-record/${medicalRecordId}`
-  );
+  let response;
+  try {
+    response = await api.get(
+      `/prescriptions/medical-record/${medicalRecordId}`
+    );
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return [];
+    }
+    throw error;
+  }
   const data = unwrapData(response.data);
   const candidates = [data.prescriptions, data.items, data.medical_prescriptions];
   const prescriptions = candidates.find(Array.isArray);

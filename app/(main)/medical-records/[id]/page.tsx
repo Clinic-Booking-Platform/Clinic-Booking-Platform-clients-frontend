@@ -103,12 +103,7 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
         }
 
         const detail = await getMedicalRecordDetail(recordId);
-        let items: MedicalPrescription[] = [];
-        try {
-          items = await getMedicalRecordPrescription(recordId);
-        } catch {
-          items = detail.prescriptions ?? [];
-        }
+        const items = await getMedicalRecordPrescription(recordId);
         if (active) {
           setRecord(detail);
           setPrescriptions(items.length > 0 ? items : detail.prescriptions ?? []);

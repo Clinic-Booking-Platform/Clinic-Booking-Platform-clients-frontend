@@ -181,6 +181,14 @@ export const Header: React.FC = () => {
                       <span>Hồ sơ cá nhân</span>
                     </Link>
                     <Link
+                      href="/orders"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-teal-50 hover:text-teal-800 transition-colors"
+                    >
+                      <PackageCheck className="w-4 h-4 text-slate-400" />
+                      <span>Đơn hàng của tôi</span>
+                    </Link>
+                    <Link
                       href="/my-appointments"
                       onClick={() => setUserDropdownOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-teal-50 hover:text-teal-800 transition-colors"
@@ -255,6 +263,14 @@ export const Header: React.FC = () => {
             })}
             {isLoggedIn && (
               <div className="pt-2 border-t border-slate-100 space-y-1">
+                <Link
+                  href="/orders"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 text-sm py-2 px-3 rounded-xl font-medium text-teal-800 bg-teal-50/60"
+                >
+                  <PackageCheck className="w-4 h-4 text-teal-700" />
+                  <span>Đơn hàng của tôi</span>
+                </Link>
                 <Link
                   href="/my-appointments"
                   onClick={() => setMobileMenuOpen(false)}
