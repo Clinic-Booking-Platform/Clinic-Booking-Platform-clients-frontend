@@ -197,6 +197,16 @@ export default function AppointmentDetailPage({ params }: PageProps) {
   // Cancellation State
   const [isCancelModalOpen, setIsCancelModalOpen] = useState<boolean>(false);
   const [isCancelling, setIsCancelling] = useState<boolean>(false);
+  const [justBooked, setJustBooked] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("booked") === "true") {
+        setJustBooked(true);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let isSubscribed = true;
@@ -415,6 +425,42 @@ export default function AppointmentDetailPage({ params }: PageProps) {
         {/* Main Appointment Detail View */}
         {!isLoading && detail && (
           <div className="space-y-6">
+            {/* Booking Success Thank-You Banner */}
+            {justBooked && (
+              <div className="rounded-3xl border border-teal-200 bg-gradient-to-r from-teal-50 via-emerald-50/70 to-white p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <h2 className="text-base sm:text-lg font-bold text-teal-950">
+                      Cảm ơn bạn! Đặt lịch khám thành công
+                    </h2>
+                    <p className="text-xs sm:text-sm text-teal-900/80 leading-relaxed">
+                      Lịch hẹn của bạn đã được ghi nhận trên hệ thống. Bạn có thể xem chi tiết ca khám
+                      {isOnline ? " và vào phòng khám trực tuyến" : ""} ngay bên dưới.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href="/orders"
+                    className="px-3.5 py-2 rounded-xl border border-teal-200 bg-white hover:bg-teal-50 text-teal-800 text-xs font-semibold transition"
+                  >
+                    Về đơn hàng
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setJustBooked(false)}
+                    className="w-8 h-8 rounded-xl text-teal-700 hover:bg-teal-100 flex items-center justify-center transition cursor-pointer"
+                    aria-label="Đóng thông báo"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Top Overview Banner */}
             <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
