@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import {
   X,
   Calendar,
@@ -16,6 +18,10 @@ import {
   Phone,
   FileText,
   ExternalLink,
+  Copy,
+  Check,
+  CalendarPlus,
+  HeartHandshake,
 } from "lucide-react";
 import { OrderDetailItem } from "@/app/types/order";
 import { userStore } from "@/app/store/AuthStore";
@@ -168,6 +174,7 @@ export const BookFromOrderModal: React.FC<BookFromOrderModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const router = useRouter();
   const { user } = userStore();
 
   const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -192,6 +199,8 @@ export const BookFromOrderModal: React.FC<BookFromOrderModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [bookedAppointment, setBookedAppointment] = useState<any | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [bookedCountInSession, setBookedCountInSession] = useState(0);
 
   // Sync user info when opened
   useEffect(() => {
@@ -321,8 +330,19 @@ export const BookFromOrderModal: React.FC<BookFromOrderModalProps> = ({
       });
 
       const appointmentData = response.data || response;
-      setBookedAppointment(appointmentData);
       onSuccess(appointmentData);
+      toast.success("Đặt lịch khám trực tuyến thành công!");
+      setBookedAppointment(null);
+      setSubmitError("");
+      setCopiedLink(false);
+      setBookedCountInSession(0);
+      setSymptoms("");
+      onClose();
+      router.push(
+        appointmentData?.id
+          ? `/my-appointments/${appointmentData.id}?booked=true`
+          : "/my-appointments"
+      );
     } catch (err: any) {
       setSubmitError(
         err?.response?.data?.message ||
@@ -337,8 +357,36 @@ export const BookFromOrderModal: React.FC<BookFromOrderModalProps> = ({
   const handleResetAndClose = () => {
     setBookedAppointment(null);
     setSubmitError("");
+    setCopiedLink(false);
+    setBookedCountInSession(0);
     onClose();
   };
+
+  const handleBookAnother = () => {
+    setBookedAppointment(null);
+    setSubmitError("");
+    setCopiedLink(false);
+    setSymptoms("");
+  };
+
+  const handleCopyMeetingLink = async (link: string) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Fallback ignore
+    }
+  };
+
+  const selectedDoctor = doctors.find((d) => d.id === selectedDoctorId) || null;
+  const formattedSelectedDate = selectedDate
+    ? selectedDate.split("-").reverse().join("/")
+    : "";
+  const remainingAfterBook = Math.max(
+    0,
+    (orderDetail.remaining_quantity ?? 1) - bookedCountInSession
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
@@ -369,59 +417,153 @@ export const BookFromOrderModal: React.FC<BookFromOrderModalProps> = ({
           </button>
         </div>
 
-        {/* Success View */}
+        {/* Success View (Modal Cảm Ơn & Xác Nhận — Phương án A) */}
         {bookedAppointment ? (
-          <div className="p-8 text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-10 h-10 stroke-[2.2]" />
-            </div>
+          <div className="p-6 sm:p-8 space-y-5 max-h-[80vh] overflow-y-auto">
+            <div className="text-center space-y-2.5">
+              <div className="w-16 h-16 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center mx-auto ring-4 ring-teal-50/60">
+                <CheckCircle2 className="w-10 h-10 stroke-[2.2]" />
+              </div>
 
-            <div className="space-y-2">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-xs font-semibold">
+                  <HeartHandshake className="w-3.5 h-3.5 text-teal-600" />
+                  <span>Cảm ơn bạn đã đặt lịch tại MediCare!</span>
+                </span>
+              </div>
+
               <h4 className="text-xl font-bold text-slate-900">
-                Đặt lịch khám thành công!
+                Đặt lịch khám trực tuyến thành công!
               </h4>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Lịch hẹn trực tuyến của bạn đã được khởi tạo. Bạn có thể tham gia
-                phòng khám từ liên kết bên dưới vào đúng khung giờ đã hẹn.
+              <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                Lịch hẹn của bạn đã được ghi nhận. Vui lòng lưu lại thông tin bên dưới
+                và tham gia phòng khám đúng khung giờ đã chọn.
               </p>
             </div>
 
-            {/* Room Card */}
-            <div className="p-5 rounded-2xl bg-teal-50/70 border border-teal-200 text-left space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-teal-800">
-                  Phòng khám Online
+            {/* Appointment Summary Card */}
+            <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200/60 pb-2">
+                <span className="text-slate-500">Gói khám:</span>
+                <span className="font-bold text-slate-900 text-right">
+                  {orderDetail.package?.name || "Gói khám sức khỏe"}
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-teal-700 text-white text-[11px] font-bold">
+              </div>
+              {selectedDoctor && (
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200/60 pb-2">
+                  <span className="text-slate-500">Bác sĩ phụ trách:</span>
+                  <span className="font-bold text-teal-800 text-right">
+                    {selectedDoctor.user.full_name}
+                    {selectedDoctor.specialty?.name
+                      ? ` (${selectedDoctor.specialty.name})`
+                      : ""}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200/60 pb-2">
+                <span className="text-slate-500">Thời gian khám:</span>
+                <span className="font-bold text-slate-900">
+                  {TIME_SLOTS[selectedSlot as TimeType]?.label || selectedSlot} •{" "}
+                  {formattedSelectedDate}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-slate-500">Bệnh nhân:</span>
+                <span className="font-semibold text-slate-800 text-right">
+                  {patientName} • {patientPhone}
+                </span>
+              </div>
+            </div>
+
+            {/* Online Room Card */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-teal-50/70 border border-teal-200 text-left space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-900 flex items-center gap-1.5">
+                  <Video className="w-4 h-4 text-teal-700" />
+                  <span>Phòng khám Online</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[11px] font-bold">
                   Jitsi Meet
                 </span>
               </div>
-              <p className="text-xs text-slate-600">
-                Ca khám:{" "}
-                <strong className="text-slate-900">
-                  {TIME_SLOTS[selectedSlot as TimeType]?.label || selectedSlot}
-                </strong>{" "}
-                - Ngày: <strong className="text-slate-900">{selectedDate}</strong>
-              </p>
-              {bookedAppointment.meeting_link && (
-                <div className="pt-2">
-                  <a
-                    href={bookedAppointment.meeting_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition"
-                  >
-                    <Video className="w-4 h-4" />
-                    <span>Tham gia phòng khám ngay</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
+
+              {bookedAppointment.meeting_link ? (
+                <>
+                  <p className="text-[11px] font-mono text-teal-900/80 bg-white/80 border border-teal-200/70 rounded-xl px-3 py-2 break-all">
+                    {bookedAppointment.meeting_link}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <a
+                      href={bookedAppointment.meeting_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition"
+                    >
+                      <Video className="w-4 h-4" />
+                      <span>Tham gia phòng khám</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopyMeetingLink(bookedAppointment.meeting_link)
+                      }
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white hover:bg-teal-50 text-teal-800 text-xs font-semibold transition cursor-pointer"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-teal-600" />
+                          <span>Đã sao chép</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Sao chép link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-slate-600">
+                  Liên kết phòng khám trực tuyến sẽ hiển thị trong trang{" "}
+                  <strong>Lịch hẹn của tôi</strong>.
+                </p>
               )}
             </div>
 
-            <div className="flex items-center justify-center gap-3 pt-2">
+            {/* Remaining quota hint */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/70 px-4 py-2.5 text-xs">
+              <span className="text-slate-600">
+                Số lượt khám còn lại của gói này:{" "}
+                <strong
+                  className={
+                    remainingAfterBook > 0 ? "text-teal-700" : "text-slate-800"
+                  }
+                >
+                  {remainingAfterBook} lượt
+                </strong>
+              </span>
+              {remainingAfterBook > 0 && (
+                <button
+                  type="button"
+                  onClick={handleBookAnother}
+                  className="inline-flex items-center gap-1.5 text-teal-700 hover:text-teal-800 font-bold cursor-pointer"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" />
+                  <span>Đặt thêm lượt khác</span>
+                </button>
+              )}
+            </div>
+
+            {/* Footer CTAs */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link
-                href="/my-appointments"
+                href={
+                  bookedAppointment.id
+                    ? `/my-appointments/${bookedAppointment.id}`
+                    : "/my-appointments"
+                }
                 onClick={handleResetAndClose}
                 className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
               >
@@ -430,7 +572,7 @@ export const BookFromOrderModal: React.FC<BookFromOrderModalProps> = ({
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
               >
                 Hoàn tất
               </button>

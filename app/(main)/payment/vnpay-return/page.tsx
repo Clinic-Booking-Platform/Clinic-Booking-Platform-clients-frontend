@@ -15,6 +15,9 @@ import {
   Building2,
   Calendar,
   AlertCircle,
+  CalendarCheck2,
+  HeartHandshake,
+  Home,
 } from "lucide-react";
 import { verifyPaymentReturnAPI, repayOrderPaymentAPI } from "@/app/lib/payment.api";
 import { useCartStore } from "@/app/store/CartStore";
@@ -142,18 +145,43 @@ function PaymentResult() {
             </div>
           )}
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {status === "loading"
-              ? "Đang xác thực thanh toán"
-              : status === "success"
-              ? "Thanh toán thành công!"
-              : "Thanh toán chưa hoàn tất"}
-          </h1>
+          <div className="space-y-2">
+            {status === "success" && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-xs font-semibold">
+                <HeartHandshake className="w-3.5 h-3.5 text-teal-600" />
+                <span>Cảm ơn bạn đã tin tưởng MediCare!</span>
+              </span>
+            )}
 
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
-            {message}
-          </p>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              {status === "loading"
+                ? "Đang xác thực thanh toán"
+                : status === "success"
+                ? "Thanh toán đơn hàng thành công!"
+                : "Thanh toán chưa hoàn tất"}
+            </h1>
+
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
+              {message}
+            </p>
+          </div>
         </div>
+
+        {/* Next-step callout on success */}
+        {status === "success" && (
+          <div className="rounded-2xl bg-teal-50/70 border border-teal-200/80 p-4 flex items-start gap-3 text-left">
+            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+              <CalendarCheck2 className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5 text-xs">
+              <p className="font-bold text-teal-950">Bước tiếp theo: Đặt lịch khám trực tuyến</p>
+              <p className="text-teal-900/80 leading-relaxed">
+                Giỏ hàng của bạn đã được làm trống và gói khám đã sẵn sàng trong tài khoản. Bấm{" "}
+                <strong>&ldquo;Đặt lịch khám ngay&rdquo;</strong> để chọn bác sĩ và khung giờ phù hợp.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Transaction Receipt Card */}
         {orderCode && (
@@ -212,21 +240,32 @@ function PaymentResult() {
         <div className="space-y-2.5 pt-2">
           {status === "success" && (
             <>
-              {orderCode && (
+              {orderCode ? (
                 <Link
                   href={`/orders/${orderCode}`}
-                  className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-md shadow-teal-700/20 transition cursor-pointer"
+                  className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20 transition cursor-pointer"
                 >
-                  <span>Xem chi tiết & Đặt lịch khám ngay</span>
+                  <CalendarCheck2 className="w-4 h-4" />
+                  <span>Đặt lịch khám ngay</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-              )}
-              <Link
-                href="/orders"
-                className="flex items-center justify-center gap-2 w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
-              >
-                <span>Quản lý tất cả đơn hàng</span>
-              </Link>
+              ) : null}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <Link
+                  href="/orders"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+                >
+                  <Receipt className="w-3.5 h-3.5" />
+                  <span>Đơn hàng của tôi</span>
+                </Link>
+                <Link
+                  href="/"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+                >
+                  <Home className="w-3.5 h-3.5" />
+                  <span>Về trang chủ</span>
+                </Link>
+              </div>
             </>
           )}
 
