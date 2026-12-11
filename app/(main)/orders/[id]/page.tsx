@@ -478,7 +478,7 @@ export default function OrderDetailPage() {
                     </p>
                     {apt.symptoms && (
                       <p className="text-[11px] text-slate-500 line-clamp-1 italic">
-                        "{apt.symptoms}"
+                        &ldquo;{apt.symptoms}&rdquo;
                       </p>
                     )}
                   </div>
