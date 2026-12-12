@@ -65,6 +65,9 @@ export interface MedicalRecord {
   id: number;
   diagnosis: string;
   treatment?: string;
+  recommend?: string;
+  recommed?: string;
+  recommendation?: string;
   prescriptions?: PrescriptionItem[];
 }
 

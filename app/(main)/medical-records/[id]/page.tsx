@@ -35,6 +35,7 @@ const DEMO_DETAIL: MedicalRecord = {
   diagnosis: "Thoái hóa cột sống thắt lưng L4-L5 kèm chèn ép rễ thần kinh nhẹ",
   treatment:
     "Dùng thuốc giảm đau chống viêm phối hợp giãn cơ theo đợt 7 ngày. Hạn chế mang vật nặng, tập bài tập vật lý trị liệu vùng lưng hằng ngày.",
+  recommend: "Tự theo dõi tại nhà, nếu sốt cao > 39 độ thì tái khám ngay",
   notes: "Tái khám sau 2 tuần nếu đau không cải thiện.",
   vital_signs: {
     blood_pressure: "120/80",
@@ -172,6 +173,10 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
   const symptoms =
     record?.symptoms ??
     record?.appointment?.symptoms;
+  const recommendation =
+    record?.recommend ??
+    record?.recommed ??
+    record?.recommendation;
   const vitalSigns = {
     blood_pressure: record?.vital_signs?.blood_pressure ?? record?.blood_pressure,
     heart_rate: record?.vital_signs?.heart_rate ?? record?.heart_rate,
@@ -380,6 +385,12 @@ export default function MedicalRecordDetailPage({ params }: PageProps) {
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-700">Phác đồ điều trị / Lời dặn</p>
                     <p className="mt-2 leading-7 text-slate-700">{record.doctor_advice ?? record.treatment}</p>
+                  </div>
+                )}
+                {recommendation && (
+                  <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-sky-800">Khuyến nghị điều trị</p>
+                    <p className="mt-2 leading-7 text-slate-700">{recommendation}</p>
                   </div>
                 )}
                 {record.notes && (

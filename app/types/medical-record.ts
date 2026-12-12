@@ -53,6 +53,9 @@ export interface MedicalRecord {
   clinical_examination?: string;
   diagnosis?: string;
   treatment?: string;
+  recommend?: string;
+  recommed?: string;
+  recommendation?: string;
   notes?: string;
   doctor_advice?: string;
   re_examination_date?: string;
