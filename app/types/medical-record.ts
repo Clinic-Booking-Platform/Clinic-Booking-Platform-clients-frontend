@@ -34,6 +34,16 @@ export interface MedicalRecordAppointment {
   doctor?: MedicalRecordDoctor;
 }
 
+export interface MedicalVitalSigns {
+  blood_pressure?: string | number;
+  heart_rate?: string | number;
+  respiratory_rate?: string | number;
+  temperature?: string | number;
+  weight?: string | number;
+  height?: string | number;
+  oxygen_saturation?: string | number;
+}
+
 export interface MedicalRecord {
   id: number;
   record_code?: string;
@@ -46,6 +56,14 @@ export interface MedicalRecord {
   notes?: string;
   doctor_advice?: string;
   re_examination_date?: string;
+  vital_signs?: MedicalVitalSigns;
+  blood_pressure?: string | number;
+  heart_rate?: string | number;
+  respiratory_rate?: string | number;
+  temperature?: string | number;
+  weight?: string | number;
+  height?: string | number;
+  oxygen_saturation?: string | number;
   status?: string;
   visit_date?: string;
   created_at?: string;

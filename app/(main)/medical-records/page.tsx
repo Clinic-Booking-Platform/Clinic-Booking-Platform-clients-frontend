@@ -91,7 +91,7 @@ export default function MedicalRecordsPage() {
         }
       } catch (err) {
         console.error("Unable to load medical records:", err);
-        if (active) setError("Không thể tải sổ khám bệnh. Vui lòng thử lại.");
+        if (active) setError("Không thể tải hồ sơ bệnh án. Vui lòng thử lại.");
       } finally {
         if (active) setLoading(false);
       }
@@ -132,7 +132,7 @@ export default function MedicalRecordsPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
             <ClipboardPlus className="h-7 w-7" />
           </div>
-          <h1 className="mt-5 text-2xl font-semibold text-slate-900">Đăng nhập để xem sổ khám bệnh</h1>
+          <h1 className="mt-5 text-2xl font-semibold text-slate-900">Đăng nhập để xem hồ sơ bệnh án</h1>
           <p className="mt-3 text-sm leading-6 text-slate-500">
             Hồ sơ bệnh án và đơn thuốc của bạn được bảo vệ trong tài khoản MediCare.
           </p>
@@ -150,15 +150,15 @@ export default function MedicalRecordsPage() {
         <nav className="mb-6 flex items-center gap-2 text-sm text-slate-500">
           <Link href="/" className="hover:text-teal-700">Trang chủ</Link>
           <ChevronRight className="h-4 w-4" />
-          <span className="font-medium text-slate-800">Sổ khám bệnh &amp; Đơn thuốc</span>
+          <span className="font-medium text-slate-800">Hồ sơ bệnh án</span>
         </nav>
 
         <header className="overflow-hidden rounded-[28px] bg-[#123b39] px-6 py-8 text-white sm:px-9">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">Hồ sơ y tế điện tử</p>
-              <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Sổ khám bệnh &amp; Đơn thuốc</h1>
-              <p className="mt-2 text-sm text-white/70">Theo dõi lịch sử lần khám, chẩn đoán và toa thuốc.</p>
+              <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Hồ sơ bệnh án</h1>
+              <p className="mt-2 text-sm text-white/70">Theo dõi lịch sử khám, chẩn đoán, chỉ số sinh hiệu và toa thuốc.</p>
             </div>
             <Link href="/my-appointments" className="inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold hover:bg-white/15">
               <ArrowLeft className="h-4 w-4" /> Lịch hẹn của tôi
@@ -237,7 +237,7 @@ export default function MedicalRecordsPage() {
                       className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
                     >
                       <Pill className="h-4 w-4" />
-                      Xem chi tiết &amp; toa thuốc
+                      Xem hồ sơ bệnh án
                       <ChevronRight className="h-4 w-4" />
                     </Link>
                   </article>

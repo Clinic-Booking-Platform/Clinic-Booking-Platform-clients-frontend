@@ -203,7 +203,7 @@ export const Header: React.FC = () => {
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-teal-50 hover:text-teal-800 transition-colors"
                     >
                       <ClipboardPlus className="w-4 h-4 text-slate-400" />
-                      <span>Sổ khám bệnh &amp; Đơn thuốc</span>
+                      <span>Hồ sơ bệnh án</span>
                     </Link>
                     <button
                       onClick={handleLogout}

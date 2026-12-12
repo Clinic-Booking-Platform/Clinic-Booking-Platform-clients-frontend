@@ -146,7 +146,7 @@ export default function LoginPage() {
                     <CardHeader>
                         <CardTitle>Đăng nhập</CardTitle>
                         <CardDescription>
-                            Nhập email và mật khẩu của bạn để truy cập hồ sơ khám bệnh
+                            Nhập email và mật khẩu của bạn để truy cập hồ sơ bệnh án
                         </CardDescription>
                     </CardHeader>
 

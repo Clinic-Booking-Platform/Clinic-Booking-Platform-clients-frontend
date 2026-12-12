@@ -98,7 +98,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link href="/medical-records" className="hover:text-teal-400 transition-colors">
-                  Sổ khám bệnh &amp; Đơn thuốc
+                  Hồ sơ bệnh án
                 </Link>
               </li>
               <li>
