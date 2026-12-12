@@ -1,6 +1,13 @@
 import { LoginReq, RegisterReq } from "../types/Auth";
-import type { User } from "../store/AuthStore";
+import {
+    CUSTOMER_ONLY_LOGIN_ERROR,
+    isCustomerRole,
+    normalizeRole,
+    type User,
+} from "../store/AuthStore";
 import api from "./api.clients";
+
+export { CUSTOMER_ONLY_LOGIN_ERROR, isCustomerRole, normalizeRole };
 
 export type LoginResponse = {
     access_token: string;
@@ -22,20 +29,40 @@ type ProfileApiResponse = {
     };
 };
 
-type LoginApiResponse = LoginResponse | {
+type RawLoginUser = Omit<User, "role"> & {
+    role?: string | { name?: string } | null;
+};
+
+type RawLoginResponse = {
+    access_token: string;
+    user: RawLoginUser;
+};
+
+type LoginApiResponse = RawLoginResponse | {
     status: string;
-    data: LoginResponse;
+    data: RawLoginResponse;
 };
 
 export const login = async (data: LoginReq): Promise<LoginResponse> => {
     const res = await api.post<LoginApiResponse>("/login", data);
     const payload = "data" in res.data ? res.data.data : res.data;
 
-    if (!payload.access_token || !payload.user) {
+    if (!payload?.access_token || !payload?.user) {
         throw new Error("Phản hồi đăng nhập không đúng định dạng.");
     }
 
-    return payload;
+    const normalizedRole = normalizeRole(payload.user.role);
+    if (!normalizedRole || !isCustomerRole(normalizedRole)) {
+        throw new Error(CUSTOMER_ONLY_LOGIN_ERROR);
+    }
+
+    return {
+        access_token: payload.access_token,
+        user: {
+            ...payload.user,
+            role: normalizedRole,
+        },
+    };
 }
 
 export const getMyProfile = async (): Promise<Partial<User>> => {
