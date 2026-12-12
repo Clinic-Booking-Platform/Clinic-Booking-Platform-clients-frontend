@@ -39,6 +39,9 @@ jobs:
           npx next typegen
           npx tsc --noEmit
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Build Next.js app
         env:
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8080' }}
