@@ -15,8 +15,9 @@ import {
   X,
   HeartPulse,
   PhoneCall,
-  PackageCheck,
   Calendar,
+  ClipboardPlus,
+  PackageCheck,
 } from "lucide-react";
 
 export const Header: React.FC = () => {
@@ -195,6 +196,14 @@ export const Header: React.FC = () => {
                     >
                       <Calendar className="w-4 h-4 text-slate-400" />
                       <span>Lịch hẹn của tôi</span>
+                    </Link>
+                    <Link
+                      href="/medical-records"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 hover:bg-teal-50 hover:text-teal-800 transition-colors"
+                    >
+                      <ClipboardPlus className="w-4 h-4 text-slate-400" />
+                      <span>Hồ sơ bệnh án</span>
                     </Link>
                     <button
                       onClick={handleLogout}
