@@ -760,6 +760,20 @@ export default function AppointmentDetailPage({ params }: PageProps) {
                       </p>
                     </div>
                   )}
+                  {(detail.medical_record.recommend ||
+                    detail.medical_record.recommed ||
+                    detail.medical_record.recommendation) && (
+                    <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200/70">
+                      <p className="text-xs font-bold uppercase tracking-wider text-sky-800 mb-1">
+                        Khuyến nghị điều trị:
+                      </p>
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        {detail.medical_record.recommend ??
+                          detail.medical_record.recommed ??
+                          detail.medical_record.recommendation}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Prescriptions Table */}
