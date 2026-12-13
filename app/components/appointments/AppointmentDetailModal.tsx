@@ -384,6 +384,20 @@ export default function AppointmentDetailModal({
                         </p>
                       </div>
                     )}
+                    {(detail.medical_record.recommend ||
+                      detail.medical_record.recommed ||
+                      detail.medical_record.recommendation) && (
+                      <div>
+                        <span className="text-emerald-900/70 block text-xs font-medium">
+                          Khuyến nghị điều trị:
+                        </span>
+                        <p className="text-emerald-900 mt-0.5 leading-relaxed bg-white/70 p-3 rounded-xl border border-emerald-100">
+                          {detail.medical_record.recommend ??
+                            detail.medical_record.recommed ??
+                            detail.medical_record.recommendation}
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   {/* Prescriptions Table */}
