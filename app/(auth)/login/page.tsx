@@ -129,6 +129,8 @@ export default function LoginPage() {
                         parsed.general ||
                         (typeof data?.message === "string" ? data.message : "Đăng nhập không thành công. Vui lòng thử lại.");
                 }
+            } else if (err instanceof Error && err.message) {
+                parsed.general = err.message;
             } else {
                 parsed.general = "Đã xảy ra lỗi không xác định. Vui lòng thử lại sau.";
             }
